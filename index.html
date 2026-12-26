@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultra Smart Tools - Ankit Kumar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #0d1117;
+            color: #ffffff;
+            padding: 16px;
+        }
+        header {
+            background: #161b22;
+            padding: 16px;
+            border-radius: 14px;
+            border-left: 4px solid #00f2fe;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.1);
+        }
+        header h1 {
+            font-size: 20px;
+            color: #00f2fe;
+            letter-spacing: 1px;
+        }
+        header p {
+            font-size: 13px;
+            color: #8b949e;
+            margin-top: 4px;
+        }
+        .card {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+        .card h2 {
+            font-size: 15px;
+            color: #58a6ff;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        /* Leveler Box */
+        .level-box {
+            text-align: center;
+            padding: 15px;
+            background: #0d1117;
+            border-radius: 12px;
+            border: 1px solid #00f2fe;
+        }
+        .level-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00f2fe;
+        }
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #00f2fe, #4facfe);
+            color: #000;
+        }
+        .btn-danger {
+            background: #ff4b4b;
+            color: #fff;
+        }
+        /* Compass Circle */
+        .compass-circle {
+            width: 120px;
+            height: 120px;
+            border: 3px solid #00f2fe;
+            border-radius: 50%;
+            margin: 10px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: bold;
+            color: #00f2fe;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+        }
+        /* SOS Screen Flash */
+        #sosOverlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: white;
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        textarea {
+            width: 100%;
+            height: 80px;
+            background: #0d1117;
+            color: #fff;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>ULTRA SMART TOOLS</h1>
+        <p>Developed by <strong>Ankit Kumar</strong></p>
+    </header>
+
+    <!-- Tool 1: Live Surface Leveler -->
+    <div class="card">
+        <h2>📐 Live Surface Leveler</h2>
+        <div class="level-box" id="levelBox">
+            <div class="level-value" id="tiltText">X: 0° | Y: 0°</div>
+            <p id="levelStatus" style="font-size: 12px; color: #8b949e; margin-top: 5px;">Phone ko kisi surface par rakhein</p>
+        </div>
+        <button class="btn btn-primary" onclick="startSensors()">Sensors Start Karein</button>
+    </div>
+
+    <!-- Tool 2: Digital Compass -->
+    <div class="card">
+        <h2>🧭 Smart Digital Compass</h2>
+        <div class="compass-circle" id="compassDeg">0° N</div>
+    </div>
+
+    <!-- Tool 3: AI Voice to Text -->
+    <div class="card">
+        <h2>🎙️ Smart Voice Note (Bol kar likhein)</h2>
+        <textarea id="voiceOutput" placeholder="Mic button dabakar bolein..."></textarea>
+        <button class="btn btn-primary" onclick="startVoice()">🎤 Bolna Shuru Karein</button>
+    </div>
+
+    <!-- Tool 4: Emergency SOS Signal -->
+    <div class="card">
+        <h2>🚨 Emergency SOS Strobe Signal</h2>
+        <p style="font-size: 13px; color: #8b949e;">Emergency mein screen ko high-power SOS blinker banayein.</p>
+        <button class="btn btn-danger" onclick="startSOS()">SOS Signal Chalu Karein</button>
+    </div>
+
+    <!-- Fullscreen SOS Flash -->
+    <div id="sosOverlay">
+        <button class="btn btn-danger" style="width: 200px;" onclick="stopSOS()">STOP SOS</button>
+    </div>
+
+    <script>
+        // 1. Live Surface Leveler & Compass
+        function startSensors() {
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission().then(response => {
+                    if (response === 'granted') {
+                        window.addEventListener('deviceorientation', handleOrientation);
+                    }
+                });
+            } else {
+                window.addEventListener('deviceorientation', handleOrientation);
+                alert("Sensors Activated! Phone ko hilakar check karein.");
+            }
+        }
+
+        function handleOrientation(event) {
+            // Leveler (Beta = Front/Back, Gamma = Left/Right)
+            let x = Math.round(event.gamma || 0);
+            let y = Math.round(event.beta || 0);
+            document.getElementById('tiltText').innerText = `X: ${x}° | Y: ${y}°`;
+
+            let levelBox = document.getElementById('levelBox');
+            let status = document.getElementById('levelStatus');
+            if (Math.abs(x) <= 2 && Math.abs(y) <= 2) {
+                levelBox.style.borderColor = "#00ff88";
+                status.innerText = "✅ PERFECTLY FLAT!";
+                status.style.color = "#00ff88";
+            } else {
+                levelBox.style.borderColor = "#00f2fe";
+                status.innerText = "Surface ko seedha karein...";
+                status.style.color = "#8b949e";
+            }
+
+            // Compass (Alpha)
+            if (event.alpha !== null) {
+                let deg = Math.round(360 - event.alpha);
+                let dir = "N";
+                if (deg > 45 && deg <= 135) dir = "E";
+                else if (deg > 135 && deg <= 225) dir = "S";
+                else if (deg > 225 && deg <= 315) dir = "W";
+                document.getElementById('compassDeg').innerText = `${deg}° ${dir}`;
+            }
+        }
+
+        // 2. Voice to Text
+        function startVoice() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert("Aapke browser mein voice recognition support nahi hai.");
+                return;
+            }
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'hi-IN'; // Hindi + English dono samjhega
+            recognition.start();
+            document.getElementById('voiceOutput').placeholder = "Sun raha hoon... boliye...";
+
+            recognition.onresult = function(event) {
+                document.getElementById('voiceOutput').value = event.results[0][0].transcript;
+            };
+        }
+
+        // 3. Emergency SOS Blinker
+        let sosInterval;
+        function startSOS() {
+            const overlay = document.getElementById('sosOverlay');
+            overlay.style.display = 'flex';
+            let isRed = false;
+            sosInterval = setInterval(() => {
+                overlay.style.backgroundColor = isRed ? '#ffffff' : '#ff0000';
+                isRed = !isRed;
+            }, 250);
+        }
+
+        function stopSOS() {
+            clearInterval(sosInterval);
+            document.getElementById('sosOverlay').style.display = 'none';
+        }
+    </script>
+
+<link rel="manifest" href="manifest.json">
+<script>
+navigator.serviceWorker.register('sw.js');
+</script></body>
+</html>
